@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'">
+<title>Turnscope Replay</title>
+<style>:root {
+  --ink: #152c36;
+  --dim: #576c71;
+  --page: #f5f5ef;
+  --rule: #d6dcd5;
+  --green: #006c53;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --gap: clamp(24px, 4vw, 70px);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    15px/1.52 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    sans-serif;
+}
+[hidden] {
+  display: none !important;
+}
+.wrap {
+  max-width: 1320px;
+  margin: auto;
+  width: 90%;
+}
+header {
+  border-bottom: 1px solid var(--rule);
+}
+header .wrap,
+.brand,
+.tools,
+footer,
+.transport,
+.read,
+.head,
+.buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header .wrap {
+  height: 79px;
+}
+.brand {
+  font-weight: 730;
+  font-size: 24px;
+  letter-spacing: -1.1px;
+}
+.brand span {
+  margin-left: 7px;
+  font-weight: 390;
+  color: var(--dim);
+}
+.brand svg {
+  margin-right: 12px;
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1.3;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #2498c9;
+  outline-offset: 3px;
+}
+.tools {
+  gap: 25px;
+  font-size: 14px;
+  font-weight: 520;
+}
+#offline {
+  font-size: 13px;
+  color: var(--dim);
+}
+#offline:before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #138a67;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+#edit,
+#apply {
+  background: var(--ink);
+  color: white;
+  padding: 11px 17px;
+  border-radius: 8px;
+}
+#edit:hover,
+#apply:hover {
+  background: var(--green);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--gap);
+  margin-top: 40px;
+  margin-bottom: 50px;
+}
+.eyebrow {
+  font: 600 12px/1.5 var(--mono);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+aside {
+  padding-top: 1px;
+}
+#library {
+  color: var(--dim);
+  margin-bottom: 17px;
+  padding-left: 12px;
+}
+nav {
+  display: grid;
+  gap: 4px;
+}
+nav button {
+  text-align: left;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: center;
+  border-radius: 7px;
+  padding: 13px 12px;
+  font-size: 14px;
+  font-weight: 510;
+  line-height: 1.4;
+}
+nav span {
+  font: 12px var(--mono);
+  opacity: 0.7;
+}
+nav button:hover {
+  background: #e8ebe5;
+}
+nav button[aria-current='true'] {
+  background: #d4eae0;
+  color: #075c48;
+  font-weight: 650;
+}
+#picker {
+  display: none;
+}
+.asideNote {
+  border-top: 1px solid var(--rule);
+  padding-top: 19px;
+  margin: 26px 12px 0;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.75;
+}
+h1 {
+  font-size: clamp(32px, 3.55vw, 53px);
+  line-height: 1.14;
+  letter-spacing: -0.046em;
+  margin: 9px 0 13px;
+  font-weight: 660;
+}
+:lang(zh) h1 {
+  font-size: clamp(29px, 3.1vw, 46px);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+p {
+  margin: 0;
+  color: var(--dim);
+  line-height: 1.68;
+}
+#summary {
+  font-size: 16px;
+  max-width: 810px;
+  text-wrap: pretty;
+}
+#scope {
+  --axis: 103px;
+  --mint: #80ebba;
+  --gold: #ffb67c;
+  margin: 25px 0 23px;
+  padding: 21px 26px 19px;
+  background: #112832;
+  border-radius: 15px;
+  color: #edf6ef;
+  font: 13px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.read {
+  gap: 20px;
+}
+#playtime {
+  font-size: 28px;
+  letter-spacing: -1px;
+  font-weight: 520;
+}
+#point {
+  color: var(--mint);
+  flex: 1;
+  font-size: 13px;
+}
+#unit {
+  color: #b0c4c6;
+}
+#plot {
+  display: grid;
+  grid-template-columns: var(--axis) minmax(0, 1fr);
+  margin: 15px 6px 12px 0;
+  position: relative;
+  isolation: isolate;
+}
+.layer {
+  position: absolute;
+  left: var(--axis);
+  right: 0;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.graph {
+  position: relative;
+  grid-column: 2;
+  height: 47px;
+  cursor: crosshair;
+}
+.graph.scale {
+  height: 44px;
+}
+.tick {
+  position: absolute;
+  height: 100%;
+  top: 0;
+  color: #b7cacf;
+  font-size: 11px;
+}
+.tick:last-child em {
+  transform: translateX(-100%);
+}
+.tick em {
+  display: block;
+  transform: translateX(-50%);
+  font-style: normal;
+}
+.tick:first-child em {
+  transform: none;
+}
+.tick:before {
+  content: '';
+  height: calc(100% - 32px);
+  width: 1px;
+  background: #33505b;
+  display: block;
+  position: absolute;
+  top: 32px;
+}
+.rowName {
+  display: flex;
+  align-items: center;
+  font:
+    500 13px -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: #cad8d9;
+}
+.graph:not(.scale):before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  height: 1px;
+  width: 100%;
+  background: #36505a;
+}
+.segment,
+.label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 4px;
+  height: 26px;
+  overflow: hidden;
+}
+.segment {
+  color: #0c342b;
+  font-weight: 600;
+  font-size: 12px;
+}
+.human {
+  background: var(--mint);
+}
+.partner {
+  background: #b4c6ff;
+  color: #1e2b4e;
+}
+.stripe {
+  background: repeating-linear-gradient(-55deg, #ffb67c, #ffb67c 4px, #f89d62 4px, #f89d62 6px);
+}
+.faded {
+  background: #79949a;
+  color: #112832;
+}
+.label {
+  width: 0;
+  height: 0;
+  overflow: visible;
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 3;
+}
+.label span {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  background: #112832;
+  padding: 0 3px;
+  transform: translateX(-50%);
+  line-height: 14px;
+}
+.label.flip span {
+  transform: translateX(-100%);
+}
+.label.start span {
+  transform: none;
+}
+.label:not(.arrived):before {
+  opacity: 0.75;
+  box-shadow: inset 0 0 0 2px currentColor;
+  background: #112832;
+}
+.label:before {
+  position: absolute;
+  top: -6px;
+  left: -4px;
+}
+#cursor {
+  opacity: 0.58;
+}
+.label:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+.label.warn {
+  color: var(--gold);
+}
+.label.queue {
+  color: #bbccff;
+}
+.ghost {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  background: #112832;
+  transform: translateY(-50%);
+  padding: 2px 8px;
+  font-size: 12px;
+  color: #a9bfc4;
+}
+#cursor,
+#frozen {
+  position: absolute;
+  top: 37px;
+  bottom: 0;
+  border-left: 1px dashed #ffc79d;
+  pointer-events: none;
+}
+#frozen span {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -100%);
+  color: #ffd5b6;
+  background: #112832;
+  padding: 2px 5px;
+  white-space: nowrap;
+  font: 11px var(--mono);
+}
+#cursor {
+  border-left: 1px solid #fff;
+  z-index: 2;
+}
+#cursor:before {
+  content: '';
+  position: absolute;
+  left: -4.5px;
+  border: 4px solid transparent;
+  border-top: 6px solid white;
+}
+.transport {
+  border-top: 1px solid #36505a;
+  padding-top: 15px;
+  gap: 14px;
+}
+.transport button {
+  font:
+    500 13px -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  background: #253e48;
+  border-radius: 6px;
+  padding: 9px 13px;
+  color: #eff9f6;
+  white-space: nowrap;
+}
+.transport button:hover {
+  background: #345464;
+}
+#play {
+  background: var(--mint);
+  height: 34px;
+  width: 34px;
+  border-radius: 50%;
+  color: #112832;
+  padding: 0;
+  display: grid;
+  place-content: center;
+}
+#play svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+#seek {
+  min-width: 0;
+  width: 20px;
+  flex: 1;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+#stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 23px;
+  gap: 12px;
+}
+.stat:not(:first-child) {
+  border-left: 1px solid var(--rule);
+  padding-left: clamp(12px, 2.5vw, 41px);
+}
+.stat span {
+  display: block;
+  color: var(--dim);
+  font-size: 13px;
+}
+.stat b {
+  font: 520 clamp(19px, 2.2vw, 32px)/1.6 var(--mono);
+  letter-spacing: -0.045em;
+}
+.stat small {
+  font: 12px var(--mono);
+  color: var(--dim);
+  margin-left: 5px;
+}
+#diagnosis {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: #fffef9;
+  padding: 21px 25px;
+  margin-bottom: 17px;
+}
+#diagnosis article + article {
+  border-top: 1px solid var(--rule);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+h3 {
+  margin: 0 0 5px;
+  letter-spacing: -0.016em;
+  font-size: 18px;
+  font-weight: 620;
+}
+h3 span {
+  font: 12px var(--mono);
+  color: var(--green);
+  border-radius: 4px;
+  background: #e4f4eb;
+  padding: 3px 6px;
+  display: inline-block;
+  margin-left: 10px;
+}
+details {
+  border-bottom: 1px solid var(--rule);
+  padding: 15px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 580;
+}
+summary:hover,
+#download:hover,
+#language:hover {
+  color: var(--green);
+}
+#diagnosis details {
+  padding: 11px 0 0;
+  border: none;
+  font-size: 13px;
+}
+#diagnosis summary {
+  font: 12px var(--mono);
+  color: var(--green);
+}
+details p {
+  margin-top: 10px;
+}
+table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+  margin: 8px 0;
+  table-layout: fixed;
+}
+th,
+td {
+  padding: 10px 2px;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  word-break: break-word;
+}
+td {
+  font: 13px var(--mono);
+}
+footer {
+  padding-top: 22px;
+  font-size: 13px;
+  color: var(--dim);
+}
+#download {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+pre {
+  font: 12px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+dialog {
+  border: none;
+  max-width: min(580px, 94%);
+  padding: 24px;
+  border-radius: 12px;
+  background: #fffef9;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #112832a0;
+}
+dialog h2 {
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+.head button {
+  font-size: 26px;
+}
+dialog p {
+  margin: 9px 0 14px;
+  font-size: 14px;
+}
+textarea {
+  background: #eff3ec;
+  resize: vertical;
+  width: 100%;
+  min-height: 265px;
+  height: 40vh;
+  border: 0;
+  border-radius: 6px;
+  padding: 13px;
+  font: 13px/1.6 var(--mono);
+  color: var(--ink);
+}
+#error {
+  color: #a2320c;
+  font-size: 14px;
+  margin: 6px 0 12px;
+}
+#file {
+  max-width: 42%;
+  font-size: 12px;
+}
+
+@media (max-width: 960px) {
+  .wrap {
+    width: 92%;
+  }
+  .grid {
+    display: block;
+    margin-top: 24px;
+  }
+  .asideNote,
+  nav,
+  #library {
+    display: none;
+  }
+  #picker {
+    display: block;
+    background: #e5eee6;
+    border-radius: 6px;
+    padding: 11px;
+    width: 100%;
+    margin: 0 0 23px;
+    font-weight: 560;
+  }
+  header .wrap {
+    height: 68px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  #offline {
+    display: none;
+  }
+  #scope {
+    --axis: 86px;
+  }
+}
+@media (max-width: 600px) {
+  .wrap {
+    width: 91%;
+  }
+  .brand span {
+    display: none;
+  }
+  .brand svg {
+    width: 26px;
+    margin-right: 8px;
+  }
+  .tools {
+    gap: 14px;
+    font-size: 13px;
+  }
+  #edit {
+    padding: 9px 11px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  #summary {
+    font-size: 14px;
+  }
+  .grid {
+    margin: 17px auto;
+  }
+  #scope {
+    --axis: 59px;
+    padding: 15px 11px;
+    margin: 17px -4px;
+  }
+  #playtime {
+    font-size: 21px;
+  }
+  #point {
+    font-size: 11px;
+  }
+  .read {
+    gap: 9px;
+  }
+  #unit {
+    display: none;
+  }
+  .graph {
+    height: 39px;
+  }
+  .rowName {
+    font-size: 11px;
+  }
+  .graph.scale {
+    height: 42px;
+  }
+  .label,
+  .tick,
+  .segment,
+  .ghost {
+    font-size: 10px;
+  }
+  .label:before {
+    height: 6px;
+    width: 6px;
+    left: -3px;
+  }
+  .label span {
+    font-size: 9px;
+    padding: 0 1px;
+    line-height: 11px;
+  }
+  .transport {
+    gap: 8px;
+  }
+  .transport button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  #stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat:nth-child(3) {
+    border: 0;
+    padding: 0;
+  }
+  #diagnosis {
+    padding: 16px;
+  }
+  #diagnosis p,
+  details p {
+    font-size: 14px;
+  }
+  #frozen span {
+    font-size: 10px;
+  }
+  h3 {
+    font-size: 16px;
+  }
+  table,
+  td {
+    font-size: 11px;
+  }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><svg width="34" height="32" viewBox="0 0 34 32" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="3.5" d="M2 15v7M8 9v16M14 3v26M20 8v13M26 10v9M32 7v7"/><path d="M20 25h12" stroke="#00765a" stroke-width="3"/></svg>Turnscope<span>Replay</span></div>
+ <div class="tools"><span id="offline"></span><button id="language"></button><button id="edit"></button></div>
+</div></header>
+<div class="wrap grid">
+  <aside><div class="eyebrow" id="library"></div><nav></nav><select id="picker" aria-label="Examples"></select>
+   <div class="asideNote" id="note"></div>
+  </aside>
+  <main>
+    <div class="eyebrow" id="number"></div>
+    <h1 id="title"></h1>
+    <p id="summary"></p>
+    <section id="scope">
+      <div class="read"><b id="playtime"></b><span id="point"></span><span id="unit">ms</span></div>
+      <div id="plot"></div>
+      <div class="transport">
+        <button id="play"></button><input id="seek" type="range" min="0" step="1">
+        <button id="snap"></button><button id="ready"></button>
+      </div>
+    </section>
+    <div id="stats"></div>
+    <section id="diagnosis"></section>
+    <details id="events"><summary id="elist"></summary><div id="timeline"></div></details>
+    <details><summary id="source"></summary><p id="explain"></p><pre id="receipt"></pre></details>
+    <footer><span>Turnscope Replay · Apache-2.0</span><button id="download"></button></footer>
+  </main>
+</div>
+<dialog><form method="dialog"><div class="head"><h2 id="formTitle"></h2><button value="cancel" aria-label="Close">×</button></div>
+<p id="privacy"></p>
+<textarea spellcheck="false" aria-label="Trace JSON"></textarea>
+<div id="error" role="alert"></div>
+<div class="buttons"><input type="file" accept=".json,application/json" id="file"><button id="apply" value="apply"></button></div>
+</form></dialog>
+<script>
+'use strict';
+const {examples, guides, queries, pin, proof} = {"examples":[{"clock":"shared","voice":[[240,1040],[1560,2240]],"finals":[{"id":"a","span":[240,1040],"at":1720},{"id":"b","span":[1560,2240],"at":2740}],"commit":2400,"included":["a"],"queued":2880,"playout":[[3070,3780]]},{"clock":"shared","voice":[[240,1040],[1560,2240]],"finals":[{"id":"a","span":[240,1040],"at":1720},{"id":"b","span":[1560,2240],"at":2300}],"commit":2400,"included":["a"],"queued":2880,"playout":[[3070,3780]]},{"clock":"shared","voice":[[240,1040],[1560,2240]],"finals":[{"id":"a","span":[240,1040],"at":1720},{"id":"b","span":[1560,2240],"at":2300}],"commit":2400,"included":["a","b"],"queued":2880,"playout":[[3070,3780]]},{"clock":"shared","voice":[[240,1040],[1560,2240]],"finals":[{"id":"a","span":[240,1040],"at":1100},{"id":"b","span":[1560,2240],"at":2740}],"commit":1190,"included":["a"],"queued":1230,"playout":[[1350,1710],[1810,2370]]},{"clock":"shared","voice":[[240,1040],[1560,2240]],"finals":[{"id":"a","span":[240,1040],"at":1100},{"id":"b","span":[1560,2240],"at":2740}],"commit":1190,"included":["a"],"queued":1230,"playout":[[1350,1520]]},{"clock":"shared","voice":[[240,1040],[1560,2240]],"finals":[{"id":"a","span":[240,1040],"at":1100},{"id":"b","span":[1560,2240],"at":2740}],"commit":1190,"included":["a"],"queued":1230,"playout":[]},{"clock":"shared","voice":[[240,1040],[1560,2240]],"finals":[{"id":"a","span":[240,1040],"at":1720},{"id":"b","span":[1560,2240],"at":2300}],"commit":2400,"included":null,"queued":2880,"playout":null},{"clock":"shared","voice":[[240,1040],[1560,2240]],"finals":[{"id":"a","span":[240,1040],"at":1720}],"commit":2400,"included":["a"],"queued":2880,"playout":[[3070,3780]]},{"clock":"unverified","voice":[[240,1040],[1560,2240]],"finals":[{"id":"a","span":[240,1040],"at":1720},{"id":"b","span":[1560,2240],"at":2740}],"commit":2400,"included":["a"],"queued":2880,"playout":[[3070,3780]]},{"clock":"shared","voice":[[240,1040],[1560,2240]],"finals":[{"id":"a","span":[240,1040],"at":1720},{"id":"b","span":[1560,2240],"at":2740},{"id":"ab","span":[240,2240],"at":2330}],"commit":2400,"included":["ab"],"queued":2880,"playout":[[3070,3780]]}],"guides":{"late":"# Late final arrival after the response snapshot\nThe recognizer eventually covered the missing speech. Its first covering final arrived after the agent froze the response input.\n\nJoin by audio span, then compare arrival with commit. In trace 01 the final arriving at 1720 ms covers only 240–1040 ms, even though the speaker has resumed. The remaining 680 ms first arrive at 2740 ms, 340 ms after commit. Waiting for the first callback after resumption would still miss them.\n\nReplay with the second arrival moved to 2300 ms and the included IDs unchanged. The diagnosis switches to omission. Compare a coverage gate with a bounded wait and an explicit timeout path. Record added delay on short answers too.\n\n转写晚到。先看每份终稿覆盖的声音区间，再比收到时间和回复输入锁定时间。不能把继续说话后收到的第一份终稿直接归给后半句。\n","omitted":"# Omitted context despite timely delivery\nA final covering the interval was already available, but the captured response input contains no ID covering it.\n\nCompare the IDs at the recognizer boundary with the IDs actually serialized for this response. In trace 02, segment b arrived at 2300 ms. At 2400 ms the frozen list contains only a. Keeping that list unchanged and waiting longer cannot add b.\n\nInspect grouping, filtering and cancellation between callbacks and request assembly. Replay using both IDs, holding the audio, arrivals and playback constant. A cumulative final may already cover several IDs. Compare time spans before reporting loss. If no request snapshot exists, leave inclusion unknown.\n\n上下文遗漏。先核对这次请求实际使用的片段，再查拼接、过滤和取消流程。多等一会儿未必能补回已经抵达的终稿。\n","future":"# Early endpoint before the speaker finished\nPart of the reference turn occurred after the input was frozen. Trace 04 commits at 1190 ms in a quiet gap. The next 680 ms of speech have yet to happen.\n\nCheck whether a human reviewer grouped both spans into one intended turn. If they are separate turns, split the trace. A detected pause alone does not establish intent. Compare a continuous version with an inserted silence and preserve the same words.\n\nMeasure both missing speech and the added wait for genuinely short replies. Delaying playback alone leaves the frozen input unchanged. If a speculative response was discarded, attach its own cancellation and use a separate trace for the replacement.\n\n提前结束。先确认两段声音属于同一轮表达，再比较停顿长短。仅延后播放不会改变已经锁定的输入。\n","uncovered":"# Missing coverage in the final log\nSome recorded speech before commit has no matching final anywhere in the supplied log. That differs from a final arriving too late.\n\nCheck the end of the capture, stream restarts, timestamp conversion and missing callbacks. A final spanning a silent gap only earns credit for its intersection with reference speech. In trace 08, 680 ms remain unaccounted for even at the last event.\n\nExtend the log beyond the last callback or record the recognizer's completion signal. If the segment appears, reclassify by its arrival. Avoid attributing the missing interval to recognition accuracy without the separate evidence needed to assess words.\n\n覆盖缺口。日志结束时仍没有匹配终稿。检查是否截断、重连或缺少回调，不能直接推断识别器漏听。\n","unknown":"# Unknown request membership\nDelivery timestamps establish what was available. Only a snapshot of the final IDs in the request establishes which spans were supplied through that channel.\n\nRecord the list when serializing the request. A null list means missing instrumentation. An empty list means a captured request with zero final IDs. In trace 07 every speech interval has an available final, yet membership is unknown.\n\nIf the agent reads interim text, direct audio or another channel, this final-only analysis cannot say what it knew. Log that path separately. Do not infer inclusion from a plausible answer.\n\n请求内容未知。空数组表示明确未放入任何终稿，null 表示没有采集这项信息。若系统还直接读音频或中间稿，应单独记录。\n","overlap":"# Concurrent playout and reference speech\nUse actual device render intervals on a shared time base. Intersect each with the reference voice spans. Add the lengths of the intersections, keeping pauses out.\n\nIn trace 04 the first burst intersects speech from 1560 to 1710 ms, the second from 1810 to 2240 ms. The total is 580 ms. Counting continuously from the first output to the final voice edge would give 890 ms.\n\nCheck the first render, the cancellation request and the last rendered buffer separately. A rendered buffer cannot prove perception or who intended to interrupt. If you have only queued packets, keep overlap unknown.\n\n实际播放重叠。逐段求交集，不把间隙算进去。设备渲染不能证明对方听见了，也不能判定谁有意抢话。\n","pause":"# Playback inside a pause without overlap\nA negative gap means the response started before the last speech ended. There may still be zero concurrent sound.\n\nTrace 05 renders 1350–1520 ms with the speaker silent from 1040–1560 ms. The reply starts 890 ms before the final speech edge and finishes 40 ms before speech resumes. Intersection is zero.\n\nInspect turn grouping and the decision time separately. Compare with trace 04 by changing the playback intervals alone. Do not use the signed gap as the duration of simultaneous sound.\n\n停顿中插话。起播早于说完不等于两边声音重叠。查看实际播放区间，再判断这一轮是否被过早切断。\n","unobserved":"# Unobserved rendering after enqueue\nA queue timestamp records a handoff. It cannot establish playback, silence or the output gap. A packet may be delayed, muted or discarded.\n\nCapture a device-side render interval for this response and map it to the same clock as the input. Include any output still draining after cancellation. If that observation is unavailable, keep playout null.\n\nIn trace 07 the queue time is 2880 ms. Subtracting the 2240 ms voice edge would give 640 ms to enqueue. Reporting that number as time to audible reply would be unjustified.\n\n缺少播放记录。有入队时间也无法推断是否播出。需记录同一时钟下的实际渲染区间。\n","silent":"# Observed silence in the render window\nThe entire output observation window was captured and no buffer for this response rendered. Use an empty playout list only under that condition.\n\nIn trace 06 a response entered the queue at 1230 ms and no output followed in the observed window. The overlap is zero. There is no output start, so the signed gap and queue-to-render delay are undefined.\n\nCheck cancellation, mute and routing. Confirm the window extended beyond the last pending buffer. If observation stopped too soon, use null instead. Report the input decision separately even when the response was never played.\n\n观察期内未播出。只有完整监测并确认没有渲染时才用空数组。没有起播事件就没有起播延迟。\n","clocks":"# Unverified clocks and incomparable timestamps\nA device's media position, a server clock and the receipt time at a client can have different origins. Stop cross-stream arithmetic until their relationship is documented.\n\nChoose a monotonic reference. For an event observed at local 3700 ms and reference 1200 ms, subtract 2500 ms from other local timestamps only after confirming a stable offset with another anchor. If offsets change, estimate drift or collect again.\n\nIf the measured uncertainty can reverse the order of two events, keep the clock unverified. A later file row or a visually similar time is insufficient. Never correct an apparent negative latency by clipping it to zero.\n\n时钟未对齐。用共同事件校准时间原点，复查漂移。若误差足以改变先后顺序，保留未知。\n","complete":"# Complete span accounting at commit\nAll reference speech intervals have arrived and are covered by IDs in the captured input. Actual output begins at or after the final speech edge. These checks concern timing only.\n\nTrace 03 has 1480 ms of speech. Both finals arrive by 2300 ms and both are included at 2400 ms. The queue-to-render delay is 190 ms. Trace 10 reaches the same coverage using one cumulative final that spans the pause.\n\nIf a qualification was still lost, inspect transcript accuracy and downstream interpretation separately. A span can be fully accounted for while its words are wrong. Test the response against the intended constraint with an independent reference.\n\n时序覆盖完整。片段到齐且已放入请求，仍需另查文字是否准确、回答是否理解了限制条件。\n"},"queries":{"late":"late final arrival","omitted":"omitted context","future":"early endpoint","uncovered":"missing coverage","unknown":"unknown request membership","overlap":"concurrent playout","pause":"playback inside a pause","unobserved":"unobserved rendering","silent":"observed silence","clocks":"unverified clocks","complete":"complete span accounting"},"pin":{"sha256":"87661d7ea0328f59b0754cb228e13d70ea6860eb01562a98b2fc179ef079eebb","stateRoot":"sha256-d94abed00935425991cc22b683ae9b66c45df3ab0cc85954f35a140c60c4b448"},"proof":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_438523db2995406482b92099","byteSha256":"87661d7ea0328f59b0754cb228e13d70ea6860eb01562a98b2fc179ef079eebb","stateRoot":"sha256-d94abed00935425991cc22b683ae9b66c45df3ab0cc85954f35a140c60c4b448","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"}};
+// All spans are half-open [start, end) in integer ms, relative to one turn.
+function check(ok, message) {
+  if (!ok) throw new Error(message);
+}
+function time(n) {
+  return Number.isSafeInteger(n) && n >= 0;
+}
+function span(v) {
+  return Array.isArray(v) && v.length === 2 && v.every(time) && v[0] < v[1];
+}
+function ordered(v) {
+  return Array.isArray(v) && v.every((s, i) => span(s) && (!i || v[i - 1][1] <= s[0]));
+}
+
+function validate(t) {
+  check(t && ['shared', 'unverified'].includes(t.clock), 'clock must be shared or unverified');
+  check(ordered(t.voice) && t.voice.length, 'voice needs ordered, disjoint [start, end) intervals');
+  check(time(t.commit), 'commit must be an integer in ms');
+  check(t.playout === null || ordered(t.playout), 'playout needs ordered intervals or null');
+  check(t.queued === null || time(t.queued), 'queued needs a time or null');
+  check(Array.isArray(t.finals), 'finals must be an array');
+  const ids = new Map();
+  for (const f of t.finals) {
+    check(
+      typeof f?.id === 'string' && f.id.length && !ids.has(f.id),
+      'final IDs must be unique nonempty strings',
+    );
+    check(span(f.span) && time(f.at), 'each final needs a span and an arrival time');
+    ids.set(f.id, f.at);
+  }
+  check(
+    t.included === null || (Array.isArray(t.included) && t.included.every((id) => ids.has(id))),
+    'included must be null or an array of recorded final IDs',
+  );
+  if (t.clock === 'shared') {
+    check(
+      t.finals.every((f) => f.at >= f.span[1]),
+      'a final cannot arrive before its audio ends',
+    );
+    check(!t.included?.some((id) => ids.get(id) > t.commit), 'snapshot includes a future final');
+    check(t.queued === null || t.queued >= t.commit, 'queue precedes this response snapshot');
+    check(
+      !t.playout?.length || t.playout[0][0] >= (t.queued ?? t.commit),
+      'playout precedes commit or queue',
+    );
+  }
+}
+
+// Split only at observed edges. A cumulative final and its prefix may cover the
+// same milliseconds. Attribute each slice once, to its earliest usable evidence.
+function partition(t) {
+  const edges = new Set([t.commit, ...t.voice.flat(), ...t.finals.flatMap((f) => f.span)]);
+  const points = [...edges].sort((a, b) => a - b);
+  const slices = [];
+  for (let i = 1; i < points.length; i++) {
+    const start = points[i - 1],
+      end = points[i];
+    if (!t.voice.some(([a, b]) => a <= start && end <= b)) continue;
+    const covering = t.finals.filter((f) => f.span[0] <= start && end <= f.span[1]);
+    const first = covering.reduce((v, f) => Math.min(v, f.at), Infinity);
+    let kind;
+    if (start >= t.commit) kind = 'future';
+    else if (first === Infinity) kind = 'uncovered';
+    else if (first > t.commit) kind = 'late';
+    else if (t.included === null) kind = 'unknown';
+    else if (covering.some((f) => t.included.includes(f.id))) kind = 'included';
+    else kind = 'omitted';
+    slices.push({ start, end, first: Number.isFinite(first) ? first : null, kind });
+  }
+  return slices;
+}
+
+function available(slices, at) {
+  return slices.reduce((n, s) => n + (s.first !== null && s.first <= at ? s.end - s.start : 0), 0);
+}
+
+function analyze(t) {
+  validate(t);
+  if (t.clock !== 'shared') return { findings: ['clocks'] };
+  const slices = partition(t);
+  const ms = { included: 0, omitted: 0, late: 0, future: 0, uncovered: 0, unknown: 0 };
+  let ready = 0;
+  for (const s of slices) {
+    ms[s.kind] += s.end - s.start;
+    if (s.first === null) ready = null;
+    else if (ready !== null) ready = Math.max(ready, s.first);
+  }
+  const total = Object.values(ms).reduce((a, b) => a + b, 0);
+  const start = t.playout?.[0]?.[0];
+  const gap = start === undefined ? null : start - t.voice.at(-1)[1];
+  let overlap = t.playout === null ? null : 0;
+  for (const [a, b] of t.playout ?? []) {
+    for (const [c, d] of t.voice) overlap += Math.max(0, Math.min(b, d) - Math.max(a, c));
+  }
+  const findings = [];
+  for (const key of ['future', 'late', 'omitted', 'uncovered']) if (ms[key]) findings.push(key);
+  if (t.included === null) findings.push('unknown');
+  if (overlap > 0) findings.push('overlap');
+  else if (t.playout?.some(([a, b]) => b > t.voice[0][0] && a < t.voice.at(-1)[1]))
+    findings.push('pause');
+  if (t.playout === null) findings.push('unobserved');
+  else if (!t.playout.length) findings.push('silent');
+  if (!findings.length) findings.push('complete');
+  return {
+    findings,
+    total,
+    ms,
+    ready,
+    available: available(slices, t.commit),
+    overlap,
+    gap,
+    queueDelay: start === undefined || t.queued === null ? null : start - t.queued,
+    slices,
+  };
+}
+
+const $ = (selector) => document.querySelector(selector);
+let zh = location.hash === '#zh' || (location.hash !== '#en' && navigator.language.startsWith('zh'));
+const T = (en, cn) => (zh ? cn : en);
+const byId = (id) => document.getElementById(id);
+const put = (id, text) => {
+  byId(id).textContent = text;
+};
+const num = (n) => String(n).padStart(2, '0');
+const unit = (n) => (n === null ? '—' : n + ' ms');
+let custom,
+  index = 0,
+  trace,
+  result,
+  at,
+  lengthMs,
+  animation;
+const names = [
+  ['Late transcript', '转写迟到'],
+  ['Dropped from input', '请求遗漏'],
+  ['Both included', '完整接收'],
+  ['Voices overlap', '声音重叠'],
+  ['Reply in a pause', '停顿中插话'],
+  ['Nothing played', '没有播出'],
+  ['Unknown playback', '播放未知'],
+  ['Missing segment', '缺少片段'],
+  ['Unaligned clocks', '时钟未对齐'],
+  ['Cumulative final', '累积终稿'],
+  ['Local trace', '本地样本'],
+];
+const texts = {
+  late: ['The last part arrived too late', '后半句的转写来晚了'],
+  omitted: ['The reply left out a final', '转写已到，回复却漏了一段'],
+  complete: ['Every speech span made it in', '这次，所有语音片段都进了请求'],
+  future: ['The reply was fixed mid-turn', '对方还没说完，回复输入就已锁定'],
+  uncovered: ['A speech span has no final', '日志里缺了一段转写'],
+  unknown: ['The request snapshot is missing', '没有记录请求用了哪些终稿'],
+  overlap: ['The two voices overlapped', '两边的声音有重叠'],
+  pause: ['The reply fit inside a pause', '回复落在停顿里'],
+  silent: ['The response never played in this window', '观察期内没有播出'],
+  unobserved: ['Playback was not recorded', '没有采集播放记录'],
+  clocks: ['These clocks are not aligned', '这些时间戳尚未对齐'],
+};
+const captions = [
+  [
+    'The speaker finished at 2240 ms. The agent froze its input 160 ms later. It still missed 680 ms of speech. Select “Full coverage” to see why.',
+    '说话人在 2240 毫秒说完，系统又等了 160 毫秒才锁定输入，仍漏掉 680 毫秒的语音。点击「完整覆盖」查看原因。',
+  ],
+  [
+    'Only the second arrival changed from trace 01. Both finals were available by 2400 ms, yet the request still used just the first.',
+    '与案例 01 相比，只把第二份终稿的抵达时间提前。到 2400 毫秒时，两份都已收到，请求却只带了第一份。',
+  ],
+  [
+    'Keep the timing from trace 02. Include both IDs in the request. All 1480 ms of speech are now covered, without adding any wait.',
+    '保持案例 02 的时间不变，将两份终稿都放进请求。1480 毫秒语音已全部覆盖，无需额外等待。',
+  ],
+  [
+    'Playback began 890 ms before the speaker finished. Two bursts overlapped speech for 150 and 430 ms. The gap between them stays out of the total.',
+    '回复比最后一个音节结束早 890 毫秒开始播放。两次实际重叠分别为 150 和 430 毫秒，中间的静音不计入。',
+  ],
+  [
+    'The same start as trace 04, but playback stopped 40 ms before the speaker resumed. The start was early. The two voices never overlapped.',
+    '与案例 04 同时起播，但对方继续说话前 40 毫秒就播完了。回复插进了停顿，两边的声音没有重叠。',
+  ],
+  [
+    'The reply entered a queue. A complete observation window shows no rendered audio, so there is no playback start to time.',
+    '回复已经入队。完整观察期内没有实际渲染的音频，无法计算起播间隔。',
+  ],
+  [
+    'There is no list of included IDs and no playback log. A queue timestamp cannot answer either question.',
+    '请求没有记录采用的片段，设备也没有提供播放日志。单靠入队时间，两者都无法推断。',
+  ],
+  [
+    'The final for the second span never appears in this log. A longer capture could distinguish a delayed event from one that never arrived.',
+    '直到日志结束也没看到后半段的终稿。延长采集窗口，才有机会区分晚到和一直缺失。',
+  ],
+  [
+    'Ordering callbacks from different devices requires a shared time base. Timing comparisons are suspended until the clocks can be related.',
+    '不同设备上的回调需要共同的时间基准。先校准时间原点和漂移，再比较先后。',
+  ],
+  [
+    'One cumulative final covers both voice spans. The pause and the two overlapping partial records earn no extra milliseconds.',
+    '一份累积终稿覆盖两段语音。中间的停顿和重复覆盖的区间都没有多算。',
+  ],
+];
+
+function make(parent, tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function drawNav() {
+  $('nav').replaceChildren();
+  $('#picker').replaceChildren();
+  for (let i = 0; i < examples.length + Number(!!custom); i++) {
+    const id = i === 10 ? '+' : num(i + 1);
+    const name = T(...names[i]);
+    const btn = make($('nav'), 'button');
+    make(btn, 'span', '', id);
+    btn.append(name);
+    btn.setAttribute('aria-current', String(index === i));
+    btn.onclick = () => render(i);
+    const opt = make($('#picker'), 'option', '', id + '  ·  ' + name);
+    opt.value = i;
+    opt.selected = i === index;
+  }
+}
+
+function makeLabel(i) {
+  return i < 26 ? String.fromCharCode(65 + i) : String(i + 1);
+}
+function graph() {
+  const { voice, finals, commit, queued, playout } = trace;
+  const plot = $('#plot');
+  plot.replaceChildren();
+  const max = Math.max(
+    1,
+    commit,
+    queued ?? 0,
+    ...voice.flat(),
+    ...(playout ?? []).flat(),
+    ...finals.map((f) => f.at),
+  );
+  const step = 10 ** Math.floor(Math.log10(max / 4));
+  lengthMs = Math.ceil(max / 4 / step) * step * 4;
+  const pct = (n) => (100 * n) / lengthMs + '%';
+  const grid = make(plot, 'div', 'layer');
+  for (let i = 0; i < 5; i++) {
+    const tick = make(grid, 'div', 'tick');
+    tick.style.left = pct((i * lengthMs) / 4);
+    make(tick, 'em', '', Number(((i * lengthMs) / 4).toFixed(1)));
+  }
+  const row = (label) => {
+    make(plot, 'div', 'rowName', label);
+    return make(plot, 'div', 'graph');
+  };
+  make(plot, 'div', 'graph scale');
+  const segment = (line, a, b, cls, text) => {
+    const bar = make(line, 'div', 'segment ' + cls, (b - a) / lengthMs > 0.105 ? text : '');
+    bar.style.left = pct(a);
+    bar.style.width = pct(b - a);
+    bar.title = a + '–' + b + ' ms · ' + (b - a) + ' ms';
+  };
+  const marker = (line, t, cls, text) => {
+    const mark = make(line, 'div', 'label ' + cls);
+    const name = make(mark, 'span', '', text);
+    name.title = unit(t);
+    mark.style.left = pct(t);
+    mark.title = unit(t);
+    if (t / lengthMs > 0.9) mark.classList.add('flip');
+    if (t / lengthMs < 0.09) mark.classList.add('start');
+  };
+  let line = row(T('Voice', '人声'));
+  voice.forEach(([a, b]) => segment(line, a, b, 'human', b - a + ' ms'));
+  line = row(T('Finals', '终稿抵达'));
+  finals.forEach((f, i) => {
+    const label = makeLabel(i);
+    marker(line, f.at, f.at > commit ? 'warn' : '', label + ' ' + f.at);
+  });
+  if (!finals.length) make(line, 'span', 'ghost', T('None in log', '无记录'));
+  // The table below retains the exact times even when marks are too close to label.
+  const labels = [...line.querySelectorAll('.label span')];
+  const times = labels.map((el) => el.getBoundingClientRect());
+  labels.forEach((el, i) => {
+    if (times.some((r, j) => i !== j && r.left < times[i].right && times[i].left < r.right))
+      el.textContent = makeLabel(i);
+  });
+  line = row(T('Input', '锁定输入'));
+  for (const s of result.slices)
+    segment(
+      line,
+      s.start,
+      s.end,
+      s.kind === 'included' ? 'human' : s.kind === 'unknown' ? 'faded' : 'stripe',
+      s.kind === 'included' ? T('In', '已采用') : s.kind === 'unknown' ? '?' : T('Out', '未采用'),
+    );
+  line = row(T('Queued', '入队'));
+  if (queued !== null) marker(line, queued, 'queue', queued);
+  else make(line, 'span', 'ghost', T('Unknown', '未知'));
+  line = row(T('Playback', '播放'));
+  playout?.forEach(([a, b]) => segment(line, a, b, 'partner', b - a + ' ms'));
+  if (!playout?.length)
+    make(
+      line,
+      'span',
+      'ghost',
+      playout === null ? T('Not recorded', '未采集') : T('Observed silence', '已确认未播出'),
+    );
+  const overlay = make(plot, 'div', 'layer');
+  const snap = make(overlay, 'div');
+  snap.id = 'frozen';
+  snap.style.left = pct(commit);
+  const tag = make(snap, 'span', '', T('LOCK ', '锁定 ') + commit);
+  if (commit < lengthMs * 0.15) tag.style.transform = 'translate(0,-100%)';
+  if (commit > lengthMs * 0.85) tag.style.transform = 'translate(-100%,-100%)';
+  make(overlay, 'div').id = 'cursor';
+  $('#seek').max = lengthMs;
+  $('#ready').hidden = result.ready === null;
+  $('#snap').textContent = T('Input lock', '输入锁定');
+  $('#ready').textContent = T('Full coverage', '完整覆盖');
+  $('#seek').setAttribute('aria-label', T('Inspect time in milliseconds', '查看指定毫秒'));
+  showTime(at);
+}
+function showTime(value) {
+  at = Math.round(Math.max(0, Math.min(value, lengthMs)));
+  $('#seek').value = at;
+  $('#cursor').style.left = (100 * at) / lengthMs + '%';
+  put('playtime', unit(at));
+  for (const label of document.querySelectorAll('.label')) {
+    label.classList.toggle('arrived', Number.parseFloat(label.title) <= at);
+  }
+  const amount = available(result.slices, at);
+  put('point', T('Available ', '已抵达 ') + amount + ' / ' + result.total + ' ms');
+}
+function pause() {
+  cancelAnimationFrame(animation);
+  animation = null;
+  $('#play').innerHTML = '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
+  $('#play').setAttribute('aria-label', T('Play timing', '播放时间线'));
+}
+function seek(value) {
+  pause();
+  showTime(value);
+}
+$('#play').onclick = () => {
+  if (animation) return pause();
+  if (at >= lengthMs) showTime(0);
+  const start = performance.now(),
+    initial = at;
+  $('#play').innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM10 2h4v12h-4z"/></svg>';
+  $('#play').setAttribute('aria-label', T('Pause', '暂停'));
+  function frame(t) {
+    showTime(initial + (t - start) * Math.max(1, lengthMs / 12000));
+    if (at >= lengthMs) pause();
+    else animation = requestAnimationFrame(frame);
+  }
+  animation = requestAnimationFrame(frame);
+};
+$('#plot').onclick = (e) => {
+  const line = e.target.closest('.graph');
+  if (line) seek(((e.clientX - line.getBoundingClientRect().left) / line.clientWidth) * lengthMs);
+};
+$('#seek').oninput = (e) => seek(+e.target.value);
+$('#snap').onclick = () => seek(trace.commit);
+$('#ready').onclick = () => seek(result.ready);
+function measurements() {
+  const stats = $('#stats');
+  stats.replaceChildren();
+  const display = (label, n) => {
+    const div = make(stats, 'div', 'stat');
+    make(div, 'span', '', label);
+    make(div, 'b', '', n ?? '—');
+    if (n !== null) make(div, 'small', '', 'ms');
+  };
+  display(T('Available at lock', '锁定时已收到'), result.available);
+  display(T('In request', '实际放入请求'), trace.included === null ? null : result.ms.included);
+  display(T('Voice overlap', '声音重叠'), result.overlap);
+  display(T('Playback gap', '起播间隔'), result.gap);
+}
+function explain() {
+  const div = $('#diagnosis');
+  div.replaceChildren();
+  for (const key of result.findings) {
+    const article = make(div, 'article');
+    const heading = make(article, 'h3', '', T(...texts[key]));
+    if (result.ms?.[key]) make(heading, 'span', '', unit(result.ms[key]));
+    const [title, short, ...paragraphs] = guides[key].trim().split('\n\n');
+    const cn = paragraphs.pop();
+    make(article, 'p', '', T(short, cn));
+    const detail = make(article, 'details');
+    make(detail, 'summary', '', T('Knolo guide', 'Knolo 指南') + '  /  ' + queries[key]);
+    if (zh) make(detail, 'p', '', short);
+    paragraphs.forEach((p) => make(detail, 'p', '', p));
+    make(detail, 'pre', '', JSON.stringify({ query: queries[key], imageIds: ['skills'] }));
+  }
+}
+function ledger() {
+  const box = $('#timeline');
+  box.replaceChildren();
+  const table = make(box, 'table'),
+    head = make(table, 'tr');
+  const names = T(
+    ['Final', 'Voice span', 'Arrived', 'In request'],
+    ['终稿', '音频区间', '抵达', '已采用'],
+  );
+  names.forEach((n) => make(head, 'th', '', n));
+  trace.finals.forEach((f, i) => {
+    const line = make(table, 'tr');
+    const included =
+      trace.included === null ? '?' : trace.included.includes(f.id) ? T('Yes', '是') : T('No', '否');
+    [makeLabel(i) + ' · ' + f.id, f.span.join('–'), f.at, included].forEach((s) =>
+      make(line, 'td', '', s),
+    );
+  });
+  make(
+    box,
+    'p',
+    '',
+    T(
+      'Voice and playback use half-open intervals in ms. The playback gap is the first render time minus the last voice edge. A dash means unknown or inapplicable.',
+      '人声与播放采用左闭右开区间，单位为毫秒。起播间隔等于第一次播放时间减去人声结束时间。横线代表未知或不适用。',
+    ),
+  );
+  if (result.ms)
+    make(
+      box,
+      'p',
+      '',
+      T('Earliest complete coverage', '最早覆盖全部人声') +
+        '  ' +
+        unit(result.ready) +
+        '  ·  ' +
+        T('Queue to render', '入队至起播') +
+        '  ' +
+        unit(result.queueDelay),
+    );
+}
+function render(i = index, preserve = false) {
+  pause();
+  index = i;
+  trace = examples[index] ?? custom;
+  result = analyze(trace);
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  put('offline', T('Local only', '仅在本地'));
+  put('language', T('中文', 'English'));
+  $('#picker').setAttribute('aria-label', T('Examples', '案例'));
+  $('#file').setAttribute('aria-label', T('Load a trace', '导入样本'));
+  put('edit', T('Edit trace', '编辑样本'));
+  put('library', T('Trace library', '案例库'));
+  put(
+    'note',
+    T(
+      'Compare 01 → 02 → 03. First change when a final arrives. Then change which IDs the agent uses.',
+      '按 01 → 02 → 03 对比。先只改变终稿到达的时间，再只改变请求采用的片段。',
+    ),
+  );
+  drawNav();
+  put(
+    'number',
+    index === 10
+      ? T('Local trace', '本地样本')
+      : T('Synthetic trace ', '模拟样本 ') + num(index + 1) + ' / 10',
+  );
+  put(
+    'title',
+    index === 0 ? T('Where did 680 ms go?', '漏掉的 680 毫秒') : T(...texts[result.findings.at(-1)]),
+  );
+  put(
+    'summary',
+    captions[i]
+      ? T(...captions[i])
+      : T(
+          'Your trace is in memory for this tab. The replay cursor changes availability only. The recorded request stays fixed.',
+          '样本只在本页内存中。拖动时间线可看当时已抵达的终稿，实际请求保持不变。',
+        ),
+  );
+  const aligned = trace.clock === 'shared';
+  $('#scope').hidden = $('#stats').hidden = !aligned;
+  if (!aligned) {
+    $('#plot').replaceChildren();
+    $('#stats').replaceChildren();
+  }
+  if (aligned) {
+    if (!preserve) at = trace.commit;
+    graph();
+    measurements();
+  }
+  explain();
+  ledger();
+  put('elist', T('Finals and timing', '终稿明细与时间定义'));
+  put('source', T('Pack and receipt', '知识包与查询凭据'));
+  put(
+    'explain',
+    T(
+      'This offline viewer embeds the guide sources. The bundled MCP receipt records the query “late final arrival” for trace 01. It checks retrieval integrity only. Run npm run prove in the repository to replay it.',
+      '本页内嵌指南源文。随附的 MCP 凭据对应案例 01 的检索词 late final arrival，仅用于复核检索过程。可在仓库运行 npm run prove 复验。',
+    ),
+  );
+  put(
+    'receipt',
+    JSON.stringify({ pin, receiptId: proof.receiptId, integrity: proof.integrity }, null, 2),
+  );
+  put('download', T('Download analysis ↓', '下载分析 ↓'));
+}
+$('#picker').onchange = (e) => render(+e.target.value);
+$('#language').onclick = () => {
+  zh = !zh;
+  render(index, true);
+};
+$('#edit').onclick = () => {
+  put('formTitle', T('Edit a trace', '编辑一轮对话的时间记录'));
+  put(
+    'privacy',
+    T(
+      'Use milliseconds from one clock. Try changing 2740 to 2300 in trace 01. Voice content is unnecessary. This page sends nothing.',
+      '只填同一时钟下的毫秒数。试试把案例 01 的 2740 改成 2300。无需语音或转写原文，所有计算都在本地完成。',
+    ),
+  );
+  put('error', '');
+  put('apply', T('Analyze', '开始分析'));
+  $('textarea').value = JSON.stringify(trace, null, 2);
+  $('#file').value = '';
+  $('dialog').showModal();
+};
+$('#file').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (file) $('textarea').value = await file.text();
+};
+$('#apply').onclick = (e) => {
+  e.preventDefault();
+  try {
+    const candidate = JSON.parse($('textarea').value);
+    validate(candidate);
+    custom = candidate;
+    render(10);
+    $('dialog').close();
+  } catch (error) {
+    put('error', T('Check the trace. ', '请检查样本。') + error.message);
+  }
+};
+$('#download').onclick = () => {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(result, null, 2) + '\n'], { type: 'application/json' }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'turnscope-analysis.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+render();
+
+</script>
+</body>
+</html>

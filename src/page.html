@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'">
+<title>Turnscope Replay</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><svg width="34" height="32" viewBox="0 0 34 32" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="3.5" d="M2 15v7M8 9v16M14 3v26M20 8v13M26 10v9M32 7v7"/><path d="M20 25h12" stroke="#00765a" stroke-width="3"/></svg>Turnscope<span>Replay</span></div>
+ <div class="tools"><span id="offline"></span><button id="language"></button><button id="edit"></button></div>
+</div></header>
+<div class="wrap grid">
+  <aside><div class="eyebrow" id="library"></div><nav></nav><select id="picker" aria-label="Examples"></select>
+   <div class="asideNote" id="note"></div>
+  </aside>
+  <main>
+    <div class="eyebrow" id="number"></div>
+    <h1 id="title"></h1>
+    <p id="summary"></p>
+    <section id="scope">
+      <div class="read"><b id="playtime"></b><span id="point"></span><span id="unit">ms</span></div>
+      <div id="plot"></div>
+      <div class="transport">
+        <button id="play"></button><input id="seek" type="range" min="0" step="1">
+        <button id="snap"></button><button id="ready"></button>
+      </div>
+    </section>
+    <div id="stats"></div>
+    <section id="diagnosis"></section>
+    <details id="events"><summary id="elist"></summary><div id="timeline"></div></details>
+    <details><summary id="source"></summary><p id="explain"></p><pre id="receipt"></pre></details>
+    <footer><span>Turnscope Replay · Apache-2.0</span><button id="download"></button></footer>
+  </main>
+</div>
+<dialog><form method="dialog"><div class="head"><h2 id="formTitle"></h2><button value="cancel" aria-label="Close">×</button></div>
+<p id="privacy"></p>
+<textarea spellcheck="false" aria-label="Trace JSON"></textarea>
+<div id="error" role="alert"></div>
+<div class="buttons"><input type="file" accept=".json,application/json" id="file"><button id="apply" value="apply"></button></div>
+</form></dialog>
+<script>
+'use strict';
+const {examples, guides, queries, pin, proof} = /*DATA*/;
+/*ENGINE*/
+/*APP*/
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "clock": "unverified",
+  "voice": [[240, 1040], [1560, 2240]],
+  "finals": [{"id": "a", "span": [240, 1040], "at": 1720}, {"id": "b", "span": [1560, 2240], "at": 2740}],
+  "commit": 2400,
+  "included": ["a"],
+  "queued": 2880,
+  "playout": [[3070, 3780]]
+}

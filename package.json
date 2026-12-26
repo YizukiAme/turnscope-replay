@@ -1,0 +1,23 @@
+{
+  "name": "turnscope-replay",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Trace which speech spans made it into a voice agent's response. No audio or transcript required.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/page.mjs",
+    "pack:build": "node scripts/prove.mjs --build",
+    "prove": "node scripts/prove.mjs",
+    "check": "npm test && npm run prove"
+  },
+  "dependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/core": "6.2.4",
+    "@knolo/mcp": "0.2.4",
+    "@knolo/tools": "0.2.2"
+  }
+}
