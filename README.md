@@ -1,5 +1,7 @@
 # Turnscope Replay
 
+[Open the interactive demo](https://yizukiame.github.io/turnscope-replay/#en) · [中文演示](https://yizukiame.github.io/turnscope-replay/#zh) · [Replay checks on Linux and macOS](https://github.com/YizukiAme/turnscope-replay/actions/workflows/replay.yml)
+
 **A voice agent can wait until you finish and still miss your last words.** Turnscope separates the audio a recognizer covered, when the final result arrived, which spans reached a response, and what actually played. It works with timestamps and opaque IDs. No recording, transcript or model key is needed.
 
 [Download the standalone viewer](https://raw.githubusercontent.com/YizukiAme/turnscope-replay/main/index.html) with **Save link as**, then open the saved HTML. Or clone and open `index.html` directly. English / 中文. All ten examples are synthetic.
