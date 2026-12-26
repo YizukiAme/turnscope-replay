@@ -4,7 +4,7 @@
 
 [Download the standalone viewer](https://raw.githubusercontent.com/YizukiAme/turnscope-replay/main/index.html) with **Save link as**, then open the saved HTML. Or clone and open `index.html` directly. English / 中文. All ten examples are synthetic.
 
-![Three aligned tracks show that 680 ms of speech were absent when the request was frozen, although playback came later.](preview.png)
+![The aligned tracks show that 680 ms of speech were absent when the request was frozen, although playback came later.](preview.png)
 
 ## A three-trace experiment
 
